@@ -1,42 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:agri_app/control_page.dart'; // Ensure this path is correct
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  // 1. Track the current selected index
+  int _selectedIndex = 0;
+
+  // 2. Handle switching tabs
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7F6),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Transform.translate(
-              offset: const Offset(0, -30), // Overlap effect like the image
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Column(
-                  children: [
-                    _buildIrrigationStatusCard(),
-                    const SizedBox(height: 16),
-                    _buildQuickStats(),
-                    const SizedBox(height: 16),
-                    _buildNextWateringBanner(),
-                    const SizedBox(height: 20),
-                    _buildSensorAndAnalysisSection(),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      // 3. Switch the body based on the selected index
+      body: _selectedIndex == 0 
+          ? _buildDashboardHome() // Your existing Dashboard UI
+          : _selectedIndex == 1 
+              ? const ControlScreen() // The page you want to push to
+              : Center(child: Text("Tab $_selectedIndex Content")), 
       bottomNavigationBar: _buildBottomNav(),
     );
   }
 
-  // 1. Header with Gradient and Weather
+  // Wrapper for your original Dashboard UI
+  Widget _buildDashboardHome() {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          _buildHeader(),
+          Transform.translate(
+            offset: const Offset(0, -30),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Column(
+                children: [
+                  _buildIrrigationStatusCard(),
+                  const SizedBox(height: 16),
+                  _buildQuickStats(),
+                  const SizedBox(height: 16),
+                  _buildNextWateringBanner(),
+                  const SizedBox(height: 20),
+                  _buildSensorAndAnalysisSection(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- YOUR EXISTING UI WIDGETS BELOW (Keep these exactly as they were) ---
+
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
@@ -64,10 +91,10 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text("Green Valley Farm", style: TextStyle(color: Colors.white, fontSize: 16)),
@@ -76,10 +103,10 @@ class DashboardScreen extends StatelessWidget {
               ),
               Row(
                 children: [
-                  const Icon(Icons.wb_sunny_rounded, color: Colors.yellow, size: 28),
-                  const SizedBox(width: 8),
-                  const Text("26°", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w500)),
-                  const Text(" Sunny", style: TextStyle(color: Colors.white70, fontSize: 14)),
+                  Icon(Icons.wb_sunny_rounded, color: Colors.yellow, size: 28),
+                  SizedBox(width: 8),
+                  Text("26°", style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w500)),
+                  Text(" Sunny", style: TextStyle(color: Colors.white70, fontSize: 14)),
                 ],
               )
             ],
@@ -89,7 +116,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 2. Irrigation Status Card
   Widget _buildIrrigationStatusCard() {
     return Container(
       height: 200,
@@ -120,7 +146,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 3. Stat Cards
   Widget _buildQuickStats() {
     return Row(
       children: [
@@ -151,8 +176,7 @@ class DashboardScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(val, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                if (title == "Last Watering") const SizedBox(width: 2),
-                Text(title == "Last Watering" ? "" : " %", style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                if (title != "Last Watering") const Text(" %", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               ],
             ),
             const SizedBox(height: 4),
@@ -165,7 +189,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 4. Next Watering Banner
   Widget _buildNextWateringBanner() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
@@ -183,7 +206,6 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 5. Sensor Readings and Reports
   Widget _buildSensorAndAnalysisSection() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -304,10 +326,13 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  // 4. Update the Bottom Navigation Bar with currentIndex and onTap
   Widget _buildBottomNav() {
     return BottomNavigationBar(
       backgroundColor: const Color(0xFF1E3A4A),
       type: BottomNavigationBarType.fixed,
+      currentIndex: _selectedIndex, // Highlights the correct icon
+      onTap: _onItemTapped, // Handles the click
       selectedItemColor: Colors.white,
       unselectedItemColor: Colors.white54,
       selectedFontSize: 10,
