@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 class ControlScreen extends StatefulWidget {
-  const ControlScreen({super.key});
+  final bool isDark; 
+  
+  const ControlScreen({super.key, required this.isDark}); // Required for synchronization
 
   @override
   State<ControlScreen> createState() => _ControlScreenState();
@@ -16,8 +18,15 @@ class _ControlScreenState extends State<ControlScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // --- Dynamic Color Palette ---
+    final Color bgColor = widget.isDark ? const Color(0xFF121212) : const Color(0xFFF4F7F6);
+    final Color cardColor = widget.isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final Color textColor = widget.isDark ? Colors.white : const Color(0xFF1E3A4A);
+    final Color subTextColor = widget.isDark ? Colors.white70 : Colors.grey;
+    final Color accentColor = widget.isDark ? const Color(0xFF67B0D1) : const Color(0xFF397395);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7F6),
+      backgroundColor: bgColor,
       body: Column(
         children: [
           _buildHeader(),
@@ -29,22 +38,23 @@ class _ControlScreenState extends State<ControlScreen> {
                 child: ListView(
                   padding: EdgeInsets.zero,
                   children: [
-                    _buildModeSelector(),
+                    _buildModeSelector(cardColor, textColor),
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       "Device Controls",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E3A4A),
+                        color: textColor,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _buildControlGrid(),
+                    _buildControlGrid(cardColor, textColor),
                     const SizedBox(height: 20),
-                    _buildIntensitySlider(),
+                    _buildIntensitySlider(cardColor, textColor),
                     const SizedBox(height: 20),
-                    _buildScheduleCard(),
+                    _buildScheduleCard(widget.isDark), // Now passes theme state
+                    const SizedBox(height: 40),
                   ],
                 ),
               ),
@@ -55,14 +65,15 @@ class _ControlScreenState extends State<ControlScreen> {
     );
   }
 
-  // 1. Header (Matching Dashboard Style)
   Widget _buildHeader() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 60),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF397395), Color(0xFF67B0D1)],
+          colors: widget.isDark 
+            ? [const Color(0xFF0D1B23), const Color(0xFF1A2E35)] 
+            : [const Color(0xFF1E3A4A), const Color(0xFF397395)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -72,11 +83,7 @@ class _ControlScreenState extends State<ControlScreen> {
         children: [
           Text(
             "System Controls",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
           ),
           Text(
             "Manual Overrides & Scheduling",
@@ -87,16 +94,15 @@ class _ControlScreenState extends State<ControlScreen> {
     );
   }
 
-  // 2. Auto vs Manual Toggle
-  Widget _buildModeSelector() {
+  Widget _buildModeSelector(Color cardColor, Color textColor) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withOpacity(widget.isDark ? 0.3 : 0.05),
             blurRadius: 10,
           )
         ],
@@ -106,15 +112,14 @@ class _ControlScreenState extends State<ControlScreen> {
         children: [
           Row(
             children: [
-              // FIXED: Corrected Icon name and casing
               Icon(
                 Icons.settings_suggest, 
                 color: isAutoMode ? Colors.blue : Colors.grey,
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 "Smart Automation Mode",
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
               ),
             ],
           ),
@@ -128,8 +133,7 @@ class _ControlScreenState extends State<ControlScreen> {
     );
   }
 
-  // 3. Grid of Main Switches
-  Widget _buildControlGrid() {
+  Widget _buildControlGrid(Color cardColor, Color textColor) {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -143,6 +147,8 @@ class _ControlScreenState extends State<ControlScreen> {
           Icons.water_drop,
           isWaterPumpOn,
           const Color(0xFF2196F3),
+          cardColor,
+          textColor,
           (val) => setState(() => isWaterPumpOn = val),
         ),
         _controlTile(
@@ -150,6 +156,8 @@ class _ControlScreenState extends State<ControlScreen> {
           Icons.air,
           isVentilationOn,
           const Color(0xFF4CAF50),
+          cardColor,
+          textColor,
           (val) => setState(() => isVentilationOn = val),
         ),
       ],
@@ -161,12 +169,14 @@ class _ControlScreenState extends State<ControlScreen> {
     IconData icon,
     bool status,
     Color color,
+    Color cardColor,
+    Color textColor,
     Function(bool) onChanged,
   ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -183,7 +193,7 @@ class _ControlScreenState extends State<ControlScreen> {
           ),
           Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: textColor),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -210,20 +220,19 @@ class _ControlScreenState extends State<ControlScreen> {
     );
   }
 
-  // 4. Slider for Light/Fans
-  Widget _buildIntensitySlider() {
+  Widget _buildIntensitySlider(Color cardColor, Color textColor) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             "Artificial Sunlight Intensity",
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
           ),
           const SizedBox(height: 10),
           Row(
@@ -235,12 +244,13 @@ class _ControlScreenState extends State<ControlScreen> {
                   min: 0,
                   max: 100,
                   activeColor: Colors.orange,
+                  inactiveColor: widget.isDark ? Colors.white10 : Colors.black12,
                   onChanged: (val) => setState(() => lightIntensity = val),
                 ),
               ),
               Text(
                 "${lightIntensity.toInt()}%",
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
               ),
             ],
           )
@@ -249,12 +259,13 @@ class _ControlScreenState extends State<ControlScreen> {
     );
   }
 
-  // 5. Scheduling List
-  Widget _buildScheduleCard() {
+  Widget _buildScheduleCard(bool isDark) {
+    final Color scheduleBg = isDark ? const Color(0xFF1A2E35) : const Color(0xFF1E3A4A);
+    
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E3A4A),
+        color: scheduleBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -264,10 +275,7 @@ class _ControlScreenState extends State<ControlScreen> {
             children: [
               Text(
                 "Active Schedules",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
               ),
               Icon(Icons.add_circle_outline, color: Colors.white70),
             ],
@@ -289,14 +297,8 @@ class _ControlScreenState extends State<ControlScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                name,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-              ),
-              Text(
-                time,
-                style: const TextStyle(color: Colors.white60, fontSize: 12),
-              ),
+              Text(name, style: const TextStyle(color: Colors.white, fontSize: 14)),
+              Text(time, style: const TextStyle(color: Colors.white60, fontSize: 12)),
             ],
           ),
           Icon(
